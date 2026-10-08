@@ -362,8 +362,20 @@ def _cmd_list(args, *, persistence=None):
     # LIMIT lives in the query, so probe one row past the cap: it is the only way to know the
     # page was cut without a second COUNT query (``--limit 0`` is ``LIMIT 0``: no rows, no probe).
     limit = getattr(args, "limit", 20)
+    scope = _listing_scope(args)
+    if not getattr(args, "source", None) and not getattr(args, "all", False):
+        # Bring back specific automated sources behind --include-* flags (Nana addition):
+        # default view stays user-initiated, --include-cron / --include-message-platform
+        # opt individual classes back in via the shared classifier.
+        if getattr(args, "include_message_platform", False) or getattr(args, "include_cron", False):
+            from persistence.conversation.sessions import listing_exclude_sources
+            scope["exclude_sources"] = listing_exclude_sources(
+                persistence.session_count_by_source().keys(),
+                include_message_platform=getattr(args, "include_message_platform", False),
+                include_cron=getattr(args, "include_cron", False),
+            )
     sessions = _surface_reader(persistence).list_sessions_rich(
-        limit=limit + 1 if limit > 0 else limit, **_listing_scope(args))
+        limit=limit + 1 if limit > 0 else limit, **scope)
     truncated = limit > 0 and len(sessions) > limit
     sessions = sessions[:limit] if truncated else sessions
 
