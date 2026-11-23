@@ -392,7 +392,7 @@ class CLISessionMixin:
                 self._session_db, source=None, current_session_id=self.session_id,
                 include_all_sources=True, include_unnamed=True, limit=limit,
                 exclude_sources=listing_exclude_sources(
-                    self._session_db.session_count_by_source().keys()))
+                    self._session_db.sessions.count_by_source().keys()))
         except Exception:
             return []
 

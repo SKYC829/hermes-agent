@@ -370,7 +370,7 @@ def _cmd_list(args, *, persistence=None):
         if getattr(args, "include_message_platform", False) or getattr(args, "include_cron", False):
             from persistence.conversation.sessions import listing_exclude_sources
             scope["exclude_sources"] = listing_exclude_sources(
-                persistence.session_count_by_source().keys(),
+                persistence.sessions.count_by_source().keys(),
                 include_message_platform=getattr(args, "include_message_platform", False),
                 include_cron=getattr(args, "include_cron", False),
             )

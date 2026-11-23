@@ -131,8 +131,10 @@ BOUNDARY_END_REASONS: frozenset[str] = frozenset(
 #: Sources every human session picker leaves out (workers, tool integrations, one-shot runs).
 INTERNAL_LISTING_SOURCES = ("kanban", "tool", "oneshot")
 
-#: Sources the user starts themselves: interactive shells and IDE integrations.
-USER_INITIATED_SOURCES = ("cli", "tui", "acp")
+#: Sources the user starts themselves: interactive shells, IDE integrations, and the
+#: ``source='local'`` umbrella that upstream stores cli/tui/gui/acp sessions under
+#: (the real surface lives in ``created_source``; see gateway/session_policy.py).
+USER_INITIATED_SOURCES = ("cli", "tui", "acp", "local", "desktop", "gui")
 #: Scheduled background jobs.
 CRON_SOURCES = ("cron",)
 
