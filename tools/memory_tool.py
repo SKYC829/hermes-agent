@@ -153,12 +153,12 @@ def _rebuild_obsidian_content(original: str, new_entries: list) -> str:
                 entry_lines = new_entries[entry_idx].split("\n")
                 bullet_match = _re.match(r'^([-*]\s+|^\d+\.\s+)', stripped)
                 bullet = bullet_match.group(1) if bullet_match else "- "
-                new_line = f"{bullet}{entry_lines[0]}"
+                new_line = f"{bullet}{entry_lines[0].lstrip()}"
                 if new_line not in seen_lines:
                     seen_lines.add(new_line)
                     result.append(new_line)
                 for e_line in entry_lines[1:]:
-                    indented = f"  {e_line}"
+                    indented = f"  {e_line.lstrip()}"
                     if indented not in seen_lines:
                         seen_lines.add(indented)
                         result.append(indented)
@@ -190,12 +190,12 @@ def _rebuild_obsidian_content(original: str, new_entries: list) -> str:
         new_lines = []
         for j in range(entry_idx, len(new_entries)):
             entry_lines = new_entries[j].split("\n")
-            new_line = f"- {entry_lines[0]}"
+            new_line = f"- {entry_lines[0].lstrip()}"
             if new_line not in seen_lines:
                 seen_lines.add(new_line)
                 new_lines.append(new_line)
             for e_line in entry_lines[1:]:
-                indented = f"  {e_line}"
+                indented = f"  {e_line.lstrip()}"
                 if indented not in seen_lines:
                     seen_lines.add(indented)
                     new_lines.append(indented)
