@@ -352,7 +352,7 @@ def _cmd_list(args, *, persistence=None):
         # store classify by inference, so new platforms are hidden without touching this code.
         from persistence.conversation.sessions import listing_exclude_sources
         exclude = listing_exclude_sources(
-            persistence.session_count_by_source().keys(),
+            persistence.sessions.count_by_source().keys(),
             include_message_platform=getattr(args, "include_message_platform", False),
             include_cron=getattr(args, "include_cron", False),
         )
