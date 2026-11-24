@@ -2473,10 +2473,32 @@ def run_job(
                                       session_db=_session_db, persistence=_session_db)
         _audit = _FireAudit(job, job_id, model)
 
-        result = _run_agent_with_watchdog(
-            agent, prompt, job, job_id, job_name, scope.task_id, cancel_event,
-            worker_state=_worker_state)
-        final_response = _final_response_from_result(result, job_id, job_name, AIAgent)
+        # Content-policy refusals are probabilistic per-request at several providers — the
+        # identical re-sent prompt usually passes — so one refusal must not discard the whole
+        # scheduled shift (cron/content_policy_retry.py). The seam wraps ONLY the conversation
+        # call and its RuntimeError extraction: save/output/delivery/mark all run once
+        # downstream in _run_one_job_body from the FINAL attempt's outcome, so intermediate
+        # attempts can never double-save or double-deliver, and a refusal that persists through
+        # the bounded attempts re-raises its original error into the except block below — the
+        # (FAILED) dump, ledger error and failure notice stay byte-identical to a no-retry run.
+        result: dict = {}
+
+        def _run_conversation_attempt(attempt_no: int) -> str:
+            nonlocal result
+            res = _run_agent_with_watchdog(
+                agent, prompt, job, job_id, job_name, scope.task_id, cancel_event,
+                worker_state=_worker_state)
+            result = res
+            try:
+                return _final_response_from_result(res, job_id, job_name, AIAgent)
+            except RuntimeError as exc:
+                # The retry judge reads the typed refusal verdict alongside the error text.
+                exc.cron_run_result = res
+                raise
+
+        from cron.content_policy_retry import run_with_content_policy_retry
+        final_response = run_with_content_policy_retry(
+            _run_conversation_attempt, cancel_event=cancel_event, log=logger, job_id=job_id)
         if (setup.fallback_notice and final_response.strip() and not _is_cron_silence_response(final_response)
                 and _cron_failure_marker_error(final_response) is None):
             # Pre-agent provider switch (#74349) rides with the delivered report; silence and the
