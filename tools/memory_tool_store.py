@@ -24,7 +24,7 @@ def _is_obsidian(path: Path) -> bool:
     return memory_tool._is_obsidian_file(path)
 
 
-def _entries_chars(entries: List[str], path: Path) -> int:
+def _entries_chars(entries: list[str], path: Path) -> int:
     """Char budget for an entries list at *path*.
 
     Obsidian files count raw entry chars (bullet markdown has no delimiter
@@ -721,7 +721,7 @@ class MemoryStore:
             return "", False
 
     @staticmethod
-    def _parse_entries(raw: str) -> List[str]:
+    def _parse_entries(raw: str) -> list[str]:
         """Stripped, non-empty entries.
 
         Supports both §-delimited format and Obsidian Markdown format.
@@ -756,8 +756,8 @@ class MemoryStore:
 
         if is_obsidian:
             # Obsidian format: parse by headers and bullet points
-            entries: List[str] = []
-            current_entry: List[str] = []
+            entries: list[str] = []
+            current_entry: list[str] = []
             for line in lines:
                 stripped = line.strip()
                 if stripped.startswith("## "):
@@ -807,7 +807,7 @@ class MemoryStore:
                 # Defense-in-depth: force dedup + format cleanup after rebuild
                 lines = content.split("\n")
                 seen = set()
-                deduped: List[str] = []
+                deduped: list[str] = []
                 in_last_update = False
                 for line in lines:
                     stripped = line.strip()
