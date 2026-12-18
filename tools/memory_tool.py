@@ -37,7 +37,13 @@ _memory_surface_flags: ContextVar[Optional[tuple[bool, bool]]] = ContextVar("mem
 
 def get_memory_dir() -> Path:
     """Profile-scoped memories dir, resolved per call (HERMES_HOME may switch after import)."""
-    return Path("/opt/orientalgames/obsidian-vault") / "alfred"
+    import os
+    home = Path(os.environ.get("HERMES_HOME") or "~/.hermes").expanduser()
+    if str(home) == "/home/guest/.hermes":
+        # default profile keeps the shared Obsidian vault (Alfred's memory home)
+        return Path("/opt/orientalgames/obsidian-vault") / "alfred"
+    # other profiles get their own memories dir (per-profile identity, 2026-12-18)
+    return home / "memories"
 
 
 from tools.memory_tool_store import (
