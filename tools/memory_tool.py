@@ -36,14 +36,21 @@ _memory_surface_flags: ContextVar[Optional[tuple[bool, bool]]] = ContextVar("mem
 
 
 def get_memory_dir() -> Path:
-    """Profile-scoped memories dir, resolved per call (HERMES_HOME may switch after import)."""
+    """Profile-scoped memories dir, resolved per call (HERMES_HOME may switch after import).
+
+    All memory lives inside the Obsidian vault so it is backed up: default -> alfred/,
+    named identities map to their own vault dir (local -> nana/), unknown homes fall back
+    to their own name under the vault.
+    """
     import os
+    vault = Path("/opt/orientalgames/obsidian-vault")
     home = Path(os.environ.get("HERMES_HOME") or "~/.hermes").expanduser()
     if str(home) == "/home/guest/.hermes":
         # default profile keeps the shared Obsidian vault (Alfred's memory home)
-        return Path("/opt/orientalgames/obsidian-vault") / "alfred"
-    # other profiles get their own memories dir (per-profile identity, 2026-12-18)
-    return home / "memories"
+        return vault / "alfred"
+    # other profiles get their own vault dir (per-profile identity, 2026-12-18)
+    _VAULT_DIR_BY_HOME = {"local": "nana"}
+    return vault / _VAULT_DIR_BY_HOME.get(home.name, home.name)
 
 
 from tools.memory_tool_store import (
