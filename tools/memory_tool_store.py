@@ -326,8 +326,8 @@ class MemoryStore:
         _dir = memory_tool.get_memory_dir()
         if target == "user":
             return _dir / "USER.md"
-        # default profile keeps the legacy vault filename; other profiles get a neutral one
-        return _dir / ("Alfred Memory.md" if _dir.name == "alfred" else "Memory.md")
+        # default profile keeps the legacy vault filename; other profiles get the upstream-neutral one
+        return _dir / ("Alfred Memory.md" if _dir.name == "alfred" else "MEMORY.md")
 
     def _entries_for(self, target: str) -> list[str]:
         return self.user_entries if target == "user" else self.memory_entries
