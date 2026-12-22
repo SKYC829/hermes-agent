@@ -49,7 +49,9 @@ def get_memory_dir() -> Path:
         # default profile keeps the shared Obsidian vault (Alfred's memory home)
         return vault / "alfred"
     # other profiles get their own vault dir (per-profile identity, 2026-12-18)
-    _VAULT_DIR_BY_HOME = {"local": "nana"}
+    # ".hermes-nana" = Nana's standalone gateway home (two-gateway split, 2026-12-22);
+    # keyed by directory basename, so the moved home keeps routing to vault/nana.
+    _VAULT_DIR_BY_HOME = {"local": "nana", ".hermes-nana": "nana"}
     return vault / _VAULT_DIR_BY_HOME.get(home.name, home.name)
 
 
