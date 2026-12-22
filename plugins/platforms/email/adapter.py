@@ -801,6 +801,12 @@ class EmailAdapter(BasePlatformAdapter):
             listed.update(str(a).strip().translate(_ASCII_LOWER) for a in (raw if isinstance(raw, list) else str(raw).split(","))
                           if str(a).strip())
         is_listed = sender_addr in listed
+        if not is_listed and "@" in sender_addr:
+            # Domain entry "@example.com" matches any sender in that domain (restored from ff8b11b "feat: email
+            # domain matching", lost in the 2026-08-18 rebase). An explicit @domain entry is the operator's own
+            # choice of scope — unlike a bare local part, whose domain would be the sender's to choose (#119446).
+            _domain = sender_addr.rsplit("@", 1)[1].lower()
+            is_listed = bool(_domain) and f"@{_domain}" in listed
         if is_listed:
             granted = True
         elif sender_addr.split("@", 1)[0] in listed:
