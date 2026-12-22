@@ -200,6 +200,13 @@ def _principal_matches_allowlist(source, user_id: str, allowed_ids: set) -> bool
         hex_user = _npub_to_hex(user_id) if user_id.startswith("npub") else None
         if hex_user:
             check_ids.add(hex_user)
+    # Domain entry "@example.com" matches any address in that domain — mirrors the adapter-side email rule
+    # (restored from ff8b11b, same 2026-08-18 loss). Only candidates containing "@" can match, so other
+    # platforms' allowlists (numeric ids, npubs) are unaffected by the extra rule.
+    if "@" in user_id and any(a.startswith("@") for a in allowed_ids):
+        _addr = user_id.lower()
+        if any(_addr.endswith(a.lower()) for a in allowed_ids if a.startswith("@")):
+            return True
     return bool(check_ids & allowed_ids)
 
 
